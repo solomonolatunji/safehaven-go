@@ -1,4 +1,4 @@
-# safehaven-go (`github.com/viardex/safehaven-go`)
+# safehaven-go (`github.com/solomonolatunji/safehaven-go`)
 
 Framework-neutral Go SDK for the SafeHaven MFB API, plus an isolated `laravel/` submodule for `go.laravel.com`.
 
@@ -10,7 +10,7 @@ Framework-neutral Go SDK for the SafeHaven MFB API, plus an isolated `laravel/` 
 - `services/` — `AccountService`, `VirtualAccountService`, `TransferService`, `BeneficiaryService`, `BillingService`, `VerificationService`, `UssdPaymentService`, `CheckoutService`.
 - `transport/` — OAuth2 token management (RS256 assertion, single-flight refresh) and HTTP requestor.
 - `util/` — `NormalizeNGPhone`, `AssertFreshNameEnquiry`, `MapTransferStatus`.
-- `laravel/` — Isolated `go.laravel.com` package adapter (`github.com/viardex/safehaven-go/laravel`).
+- `laravel/` — Isolated `go.laravel.com` package adapter (`github.com/solomonolatunji/safehaven-go/laravel`).
 - `examples/` — Runnable examples for every service, webhooks, and offline mock mode.
 
 ## Quick Start

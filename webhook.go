@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/viardex/safehaven-go/enums"
-	"github.com/viardex/safehaven-go/exceptions"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 )
 
 // VerifyWebhookSignature validates a SafeHaven webhook payload using constant-time HMAC-SHA256

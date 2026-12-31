@@ -1,6 +1,6 @@
 # safehaven-go
 
-Framework-neutral Go SDK for SafeHaven MFB API (`github.com/viardex/safehaven-go`).
+Framework-neutral Go SDK for SafeHaven MFB API (`github.com/solomonolatunji/safehaven-go`).
 
 ## Architecture (Mirrors `safehaven-php`)
 

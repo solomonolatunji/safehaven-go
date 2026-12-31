@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/viardex/safehaven-go/enums"
-	"github.com/viardex/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
 )
 
 const NameEnquiryTTL = 5 * time.Minute

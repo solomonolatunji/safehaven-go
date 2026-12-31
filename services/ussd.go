@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/viardex/safehaven-go/exceptions"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 )
 
 type UssdPaymentService struct{ req interfaces.Requestor }

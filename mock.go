@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/viardex/safehaven-go/enums"
-	"github.com/viardex/safehaven-go/exceptions"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 )
 
 // MockOTP is the fixed OTP accepted by MockClient verification flows.

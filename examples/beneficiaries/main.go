@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/viardex/safehaven-go"
+	"github.com/solomonolatunji/safehaven-go"
 )
 
 func main() {

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/viardex/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/enums"
 )
 
 var (

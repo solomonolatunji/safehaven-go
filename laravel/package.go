@@ -5,9 +5,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/viardex/safehaven-go"
-	"github.com/viardex/safehaven-go/enums"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go"
+	"github.com/solomonolatunji/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"

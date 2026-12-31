@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/viardex/safehaven-go"
-	"github.com/viardex/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go"
+	"github.com/solomonolatunji/safehaven-go/enums"
 )
 
 func main() {

@@ -3,7 +3,7 @@ package safehavenlaravel
 import (
 	"testing"
 
-	"github.com/viardex/safehaven-go"
+	"github.com/solomonolatunji/safehaven-go"
 )
 
 func TestNewDefaults(t *testing.T) {

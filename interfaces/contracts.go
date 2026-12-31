@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/viardex/safehaven-go/enums"
+	"github.com/solomonolatunji/safehaven-go/enums"
 )
 
 // RequestOptions describes a single HTTP request executed by a Requestor.

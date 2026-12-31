@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/viardex/safehaven-go/exceptions"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 	"golang.org/x/sync/singleflight"
 )
 

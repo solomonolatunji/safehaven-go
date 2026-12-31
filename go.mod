@@ -1,4 +1,4 @@
-module github.com/viardex/safehaven-go
+module github.com/solomonolatunji/safehaven-go
 
 go 1.27.2
 

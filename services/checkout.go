@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/viardex/safehaven-go/exceptions"
-	"github.com/viardex/safehaven-go/interfaces"
+	"github.com/solomonolatunji/safehaven-go/exceptions"
+	"github.com/solomonolatunji/safehaven-go/interfaces"
 )
 
 type CheckoutService struct{ req interfaces.Requestor }
