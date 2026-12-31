@@ -60,6 +60,9 @@ func (s *AccountService) GetAccount(ctx context.Context, accountID string) (*int
 	if err := exceptions.AssertEnvelopeOK("get account", exceptions.EffectiveStatus(resp.StatusCode, httpResp), resp.ResponseCode, resp.Message); err != nil {
 		return nil, err
 	}
+	if resp.Data.BankCode == "" {
+		resp.Data.BankCode = s.req.BankCode()
+	}
 	return &resp.Data, nil
 }
 
@@ -189,6 +192,9 @@ func (s *AccountService) CreateCorporateSubAccount(ctx context.Context, req inte
 	}
 	if err := exceptions.AssertEnvelopeOK("create corporate subaccount", exceptions.EffectiveStatus(resp.StatusCode, httpResp), resp.ResponseCode, resp.Message); err != nil {
 		return nil, err
+	}
+	if strings.TrimSpace(resp.Data.AccountNumber) == "" {
+		return nil, fmt.Errorf("%w: create corporate subaccount returned empty account number", exceptions.ErrInvalidResponse)
 	}
 	if resp.Data.BankCode == "" {
 		resp.Data.BankCode = s.req.BankCode()

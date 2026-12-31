@@ -51,6 +51,9 @@ func (s *VirtualAccountService) CreateAccount(ctx context.Context, req interface
 	if err := exceptions.AssertEnvelopeOK("create virtual account", exceptions.EffectiveStatus(resp.StatusCode, httpResp), resp.ResponseCode, resp.Message); err != nil {
 		return nil, err
 	}
+	if strings.TrimSpace(resp.Data.AccountNumber) == "" {
+		return nil, fmt.Errorf("%w: create virtual account returned empty account number", exceptions.ErrInvalidResponse)
+	}
 	if resp.Data.BankCode == "" {
 		resp.Data.BankCode = s.req.BankCode()
 	}
@@ -69,6 +72,9 @@ func (s *VirtualAccountService) GetAccount(ctx context.Context, id string) (*int
 	}
 	if err := exceptions.AssertEnvelopeOK("get virtual account", exceptions.EffectiveStatus(resp.StatusCode, httpResp), resp.ResponseCode, resp.Message); err != nil {
 		return nil, err
+	}
+	if resp.Data.BankCode == "" {
+		resp.Data.BankCode = s.req.BankCode()
 	}
 	return &resp.Data, nil
 }

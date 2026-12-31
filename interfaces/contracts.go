@@ -133,19 +133,25 @@ type AccountBalanceDetails struct {
 
 // StatementEntry represents a single debit, credit, or reversal entry on an account statement.
 type StatementEntry struct {
-	ID               string  `json:"_id"`
-	IsReversal       bool    `json:"isReversal"`
-	IsReversed       bool    `json:"isReversed"`
-	CBATransactionID string  `json:"cbaTransactionId"`
-	PaymentReference string  `json:"paymentReference"`
-	Type             string  `json:"type"`
-	Narration        string  `json:"narration"`
-	Amount           float64 `json:"amount"`
-	RunningBalance   float64 `json:"runningBalance"`
-	Fees             float64 `json:"fees"`
-	Status           string  `json:"status"`
-	TransactionDate  string  `json:"transactionDate"`
-	CreatedAt        string  `json:"createdAt"`
+	ID                string  `json:"_id"`
+	IsReversal        bool    `json:"isReversal"`
+	IsReversed        bool    `json:"isReversed"`
+	CBATransactionID  string  `json:"cbaTransactionId"`
+	Client            string  `json:"client"`
+	PaymentReference  string  `json:"paymentReference"`
+	Type              string  `json:"type"`
+	Provider          string  `json:"provider"`
+	ProviderChannel   string  `json:"providerChannel"`
+	PaymentServices   string  `json:"paymentServices"`
+	Narration         string  `json:"narration"`
+	Amount            float64 `json:"amount"`
+	RunningBalance    float64 `json:"runningBalance"`
+	Fees              float64 `json:"fees"`
+	Status            string  `json:"status"`
+	ReversalReference string  `json:"reversalReference"`
+	TransactionDate   string  `json:"transactionDate"`
+	ValueDate         string  `json:"valueDate"`
+	CreatedAt         string  `json:"createdAt"`
 }
 
 // Reversed reports whether this statement entry is a reversal or has been reversed.

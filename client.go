@@ -5,9 +5,11 @@
 package safehaven
 
 import (
+	"context"
 	"net/http"
 	"time"
 
+	"github.com/viardex/safehaven-go/interfaces"
 	"github.com/viardex/safehaven-go/services"
 	"github.com/viardex/safehaven-go/transport"
 )
@@ -67,6 +69,16 @@ func (c *Client) Config() Config { return c.cfg }
 
 // InvalidateToken clears the cached OAuth2 access token so the next call refreshes it.
 func (c *Client) InvalidateToken() { c.requestor.InvalidateToken() }
+
+// AuthHeaders returns cached or freshly refreshed OAuth2 authorization headers.
+func (c *Client) AuthHeaders(ctx context.Context) (map[string]string, error) {
+	return c.requestor.AuthHeaders(ctx)
+}
+
+// DoRequest executes an authenticated SafeHaven HTTP request using the SDK transport policies.
+func (c *Client) DoRequest(ctx context.Context, opts interfaces.RequestOptions, out any) (*http.Response, error) {
+	return c.requestor.DoRequest(ctx, opts, out)
+}
 
 // GenerateClientAssertion creates a signed RS256 JWT client assertion using cfg.AssertionTTL.
 func GenerateClientAssertion(cfg Config) (string, error) {

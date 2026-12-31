@@ -312,6 +312,11 @@ func (r *Requestor) CallbackURL() string             { return r.settings.Callbac
 func (r *Requestor) CompanyURL() string              { return r.settings.CompanyURL }
 func (r *Requestor) InvalidateToken()                { r.oauth.Invalidate() }
 
+// AuthHeaders returns cached or freshly refreshed OAuth2 authorization headers.
+func (r *Requestor) AuthHeaders(ctx context.Context) (map[string]string, error) {
+	return r.oauth.GetHeaders(ctx)
+}
+
 // DoRequest sends an authenticated request and unmarshals JSON into out.
 func (r *Requestor) DoRequest(ctx context.Context, opts interfaces.RequestOptions, out any) (*http.Response, error) {
 	if err := r.oauth.EnsureConfigured(); err != nil {
