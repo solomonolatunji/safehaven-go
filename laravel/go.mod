@@ -1,9 +1,9 @@
-module github.com/viardex/safehaven-go/laravel
+module github.com/solomonolatunji/safehaven-go/laravel
 
 go 1.27.2
 
 require (
-	github.com/viardex/safehaven-go v0.1.0
+	github.com/solomonolatunji/safehaven-go v0.1.2
 	go.laravel.com v0.7.0
 )
 
