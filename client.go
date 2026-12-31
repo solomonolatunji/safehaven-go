@@ -1,7 +1,6 @@
 // Package safehaven provides a hardened, framework-neutral Go SDK for the SafeHaven MFB API.
 //
-// Private OAuth2 token management and HTTP transport logic live under internal/transport
-// following the official Go module layout guide (https://go.dev/doc/modules/layout).
+// OAuth2 token management and HTTP transport logic live under transport.
 // Laravel Go integration lives in the nested submodule github.com/viardex/safehaven-go/laravel.
 package safehaven
 
@@ -9,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/viardex/safehaven-go/internal/transport"
 	"github.com/viardex/safehaven-go/services"
+	"github.com/viardex/safehaven-go/transport"
 )
 
 // Client is the top-level SafeHaven SDK entry point exposing all resource services.

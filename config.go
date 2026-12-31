@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/viardex/safehaven-go/enums"
-	"github.com/viardex/safehaven-go/internal/transport"
+	"github.com/viardex/safehaven-go/transport"
 )
 
 func (c Config) toTransportSettings() transport.Settings {

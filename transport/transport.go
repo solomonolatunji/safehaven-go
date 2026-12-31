@@ -1,5 +1,5 @@
-// Package transport implements private OAuth2 token management and resilient HTTP
-// request execution for the SafeHaven MFB SDK. External modules cannot import it.
+// Package transport implements OAuth2 token management and resilient HTTP
+// request execution for the SafeHaven MFB SDK.
 package transport
 
 import (
