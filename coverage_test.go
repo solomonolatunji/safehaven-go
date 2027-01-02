@@ -2,10 +2,15 @@ package safehaven
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
@@ -265,4 +270,169 @@ func TestServiceErrorPropagation(t *testing.T) {
 	}))
 	defer badSrv.Close()
 	_, _ = testClient(badSrv.URL).Transfer.GetBanks(ctx)
+}
+
+func TestTransportAndRemainingBranches(t *testing.T) {
+	ctx := context.Background()
+
+	// Mock 9999 / 8888 / PaymentReference status lookup
+	mock := NewMockClient()
+	failRes, _ := mock.InitiateTransfer(ctx, interfaces.TransferRequest{BeneficiaryAccountNumber: "1234569999", PaymentReference: "rf"})
+	if failRes.Status != enums.TransferStatusFailed {
+		t.Fatalf("expected failed mock transfer, got %s", failRes.Status)
+	}
+	pendRes, _ := mock.InitiateTransfer(ctx, interfaces.TransferRequest{BeneficiaryAccountNumber: "1234568888", PaymentReference: "rp"})
+	if pendRes.Status != enums.TransferStatusPending {
+		t.Fatalf("expected pending mock transfer, got %s", pendRes.Status)
+	}
+	doneRes, _ := mock.GetTransferStatus(ctx, interfaces.StatusLookup{PaymentReference: "rp"})
+	if doneRes.Status != enums.TransferStatusSuccess {
+		t.Fatalf("expected success mock transfer lookup, got %s", doneRes.Status)
+	}
+	_, _ = mock.NameEnquiry(ctx, "090286", "1122334455")
+
+	// ConfigFromEnv production + negative fields
+	t.Setenv("SAFE_HAVEN_ENVIRONMENT", "production")
+	cfgEnv := ConfigFromEnv()
+	if cfgEnv.Environment != enums.EnvironmentProduction {
+		t.Fatalf("expected production env")
+	}
+	cfgNeg := (Config{TokenExpiryBuffer: -1, MaxRateLimitRetries: -2}).normalized()
+	if cfgNeg.MaxRateLimitRetries != 0 || cfgNeg.TokenExpiryBuffer != DefaultTokenExpiryBuffer {
+		t.Fatalf("unexpected negative normalization: %+v", cfgNeg)
+	}
+
+	// Exceptions / interfaces / util / webhook extra branches
+	_ = (&exceptions.APIError{Operation: "op", StatusCode: 400, ResponseCode: "51"}).Error()
+	_ = (&exceptions.APIError{Operation: "op", StatusCode: 400}).Error()
+	_ = exceptions.AssertEnvelopeOK("op", 202, "", "")
+	_ = exceptions.AssertEnvelopeOK("op", 200, string(enums.ResponseProcessing), "")
+	_ = exceptions.AssertEnvelopeOK("op", 400, string(enums.ResponseFailed), "boom")
+	_ = exceptions.ClassifyTransportError("op", errors.New("i/o timeout"), true)
+	_ = exceptions.ClassifyTransportError("op", errors.New("dial tcp timeout"), true)
+	var fi interfaces.FlexInt64
+	if err := json.Unmarshal([]byte(`"not-a-num"`), &fi); err == nil {
+		t.Fatal("expected FlexInt64 error for invalid string")
+	}
+	_ = util.NormalizeNGPhone("abc")
+	_ = util.NormalizeNGPhone("+14155551234")
+	_ = util.NormalizeNGPhone("12345")
+	_ = util.MapTransferStatus(200, string(enums.ResponseTimeout), "", false)
+	_ = util.MapTransferStatus(200, "", "queued", false)
+	_ = util.MapTransferStatus(202, "", "", false)
+	_ = util.AssertFreshNameEnquiry(time.Now(), "Ada", "Grace", time.Now())
+	_, _ = ParseWebhookEvent([]byte(`{"eventType":"account.credit","data":{}}`))
+
+	// OAuth error + key path + assertion failure + retry-after + 401 refresh
+	keyDir := t.TempDir()
+	keyPath := keyDir + "/private.pem"
+	writeErr := WriteTestKeyFile(keyPath)
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	var oauthMode int
+	var apiMode int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/oauth2/token" {
+			oauthMode++
+			switch oauthMode {
+			case 1:
+				w.WriteHeader(http.StatusBadGateway)
+				_, _ = w.Write([]byte("not-json"))
+			case 2:
+				w.WriteHeader(http.StatusBadRequest)
+				_ = json.NewEncoder(w).Encode(map[string]any{"error": "invalid_client", "error_description": "bad"})
+			case 3:
+				_ = json.NewEncoder(w).Encode(map[string]any{"ibs_client_id": "ibs-1"})
+			case 4:
+				w.WriteHeader(http.StatusUnauthorized)
+				_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 401, "message": "denied"})
+			default:
+				_ = json.NewEncoder(w).Encode(map[string]any{"access_token": "tok-ok", "refresh_token": "ref-1", "ibs_client_id": "ibs-1", "expires_in": 1800})
+			}
+			return
+		}
+		apiMode++
+		switch apiMode {
+		case 1:
+			w.WriteHeader(http.StatusUnauthorized)
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 401})
+		case 2:
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 429})
+		case 3:
+			w.WriteHeader(http.StatusTooManyRequests)
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 429})
+		case 4:
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 200, "data": []any{map[string]any{"bankCode": "090286", "name": "SH"}}})
+		case 5:
+			// resolve account id hit
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 200, "data": []any{map[string]any{"_id": "acc-1", "accountNumber": "0104695931"}}, "pagination": map[string]any{"pages": 1, "total": 1}})
+		case 6:
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 200, "data": map[string]any{"_id": "acc-1", "accountNumber": "0104695931", "accountName": "Main"}})
+		default:
+			_ = json.NewEncoder(w).Encode(map[string]any{"statusCode": 200, "data": map[string]any{}})
+		}
+	}))
+	defer srv.Close()
+
+	c := NewClient(Config{
+		BaseURL:                 srv.URL,
+		ClientID:                "cid",
+		CompanyURL:              "https://example.com",
+		PrivateKeyPath:          keyPath,
+		SettlementAccountNumber: "0104695931",
+		RetryWait:               time.Millisecond,
+		MaxRetryAfterWait:       5 * time.Millisecond,
+		MaxRateLimitRetries:     2,
+	})
+	for i := 0; i < 4; i++ {
+		if _, err := c.AuthHeaders(ctx); err == nil {
+			t.Fatalf("expected OAuth error on attempt %d", i+1)
+		}
+	}
+	// Now succeeds and exercises 401 refresh + 429 retry-after + 429 backoff
+	banks, err := c.Transfer.GetBanks(ctx)
+	if err != nil || len(banks) != 1 {
+		t.Fatalf("expected banks after retries, got %+v err=%v", banks, err)
+	}
+	// Balance via resolveAccountID + empty accountNumber checks on create subaccount / virtual / verification
+	_, _ = c.Account.GetAccountBalanceDetails(ctx, "")
+	_, _ = c.Account.CreateSubAccount(ctx, interfaces.SubAccountRequest{PhoneNumber: "08031234567", IdentityType: enums.IdentityBVN})
+	_, _ = c.Account.CreateCorporateSubAccount(ctx, interfaces.CorporateSubAccountRequest{PhoneNumber: "08031234567", IdentityID: "id-1"})
+	_, _ = c.Account.GetAccountStatement(ctx, "acc-1", -1, 10, time.Time{}, time.Time{}, "")
+	_, _ = c.Transfer.InitiateTransfer(ctx, interfaces.TransferRequest{DebitAccountNumber: "", Amount: 10})
+	_, _ = c.Transfer.InitiateTransfer(ctx, interfaces.TransferRequest{DebitAccountNumber: "0104695931", Amount: 0})
+	_, _ = c.Virtual.CreateAccount(ctx, interfaces.VirtualAccountRequest{Amount: 100})
+
+	// Missing credentials client
+	empty := NewClient(Config{BaseURL: srv.URL})
+	if _, err := empty.AuthHeaders(ctx); err == nil {
+		t.Fatal("expected error for unconfigured client")
+	}
+	_, _ = empty.Verification.InitiateVerification(ctx, enums.IdentityBVN, "12345678901", "", false)
+	_, _ = empty.Verification.RunCreditCheck(ctx, interfaces.CreditCheckRequest{Number: "12345678901"})
+	_, _ = empty.Virtual.CreateAccount(ctx, interfaces.VirtualAccountRequest{Amount: 0})
+	_, _ = empty.Virtual.CreateAccount(ctx, interfaces.VirtualAccountRequest{Amount: 100})
+	_, _ = empty.Virtual.CreateAccount(ctx, interfaces.VirtualAccountRequest{Amount: 100, CallbackURL: "https://example.com/cb"})
+
+	// Canceled context
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	_, _ = c.Transfer.GetBanks(canceled)
+
+	// Unreachable transport error
+	dead := NewClient(Config{BaseURL: "http://127.0.0.1:1", ClientID: "cid", CompanyURL: "https://example.com", ClientAssertion: "jwt"})
+	_, _ = dead.AuthHeaders(ctx)
+}
+
+func WriteTestKeyFile(path string) error {
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		return err
+	}
+	pemBytes := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
+	return os.WriteFile(path, pemBytes, 0o600)
 }
