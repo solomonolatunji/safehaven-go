@@ -1,4 +1,3 @@
-// Package util provides pure helper functions for phone normalization, name-enquiry freshness, and status mapping.
 package util
 
 import (
@@ -10,37 +9,8 @@ import (
 	"github.com/solomonolatunji/safehaven-go/exceptions"
 )
 
+// NameEnquiryTTL is the maximum age allowed for a name enquiry before a transfer must re-verify.
 const NameEnquiryTTL = 5 * time.Minute
-
-func NormalizeNGPhone(phone string) string {
-	raw := strings.TrimSpace(phone)
-	if raw == "" {
-		return ""
-	}
-	var b strings.Builder
-	for i, r := range raw {
-		if (r == '+' && i == 0) || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-		}
-	}
-	cleaned := b.String()
-	switch {
-	case cleaned == "":
-		return ""
-	case strings.HasPrefix(cleaned, "+234"):
-		return cleaned
-	case strings.HasPrefix(cleaned, "234") && len(cleaned) >= 13:
-		return "+" + cleaned
-	case strings.HasPrefix(cleaned, "0") && len(cleaned) == 11:
-		return "+234" + cleaned[1:]
-	case len(cleaned) == 10:
-		return "+234" + cleaned
-	case strings.HasPrefix(cleaned, "+"):
-		return cleaned
-	default:
-		return raw
-	}
-}
 
 func AssertFreshNameEnquiry(verifiedAt time.Time, expectedName, currentName string, now time.Time) error {
 	if now.IsZero() {
@@ -74,13 +44,4 @@ func MapTransferStatus(statusCode int, responseCode, rawStatus string, isReverse
 		return enums.TransferStatusPending
 	}
 	return enums.TransferStatusPending
-}
-
-func FirstNonEmpty(values ...string) string {
-	for _, v := range values {
-		if trimmed := strings.TrimSpace(v); trimmed != "" {
-			return trimmed
-		}
-	}
-	return ""
 }
